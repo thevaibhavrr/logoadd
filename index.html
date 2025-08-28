@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logo Placement Tool</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            margin-top: 20px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 2.5rem;
+        }
+        
+        .description {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+        
+        .upload-section {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .upload-box {
+            flex: 1;
+            border: 2px dashed #3498db;
+            border-radius: 10px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+        
+        .upload-box:hover {
+            background: #e8f4fc;
+            border-color: #2980b9;
+        }
+        
+        .upload-box h3 {
+            color: #3498db;
+            margin-bottom: 15px;
+        }
+        
+        .preview-container {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .image-preview {
+            flex: 2;
+            position: relative;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+            height: 400px;
+            background: #f8fafc;
+        }
+        
+        .logo-preview {
+            flex: 1;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+            height: 200px;
+            background: #f8fafc;
+            align-self: center;
+        }
+        
+        .preview-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        
+        .logo-overlay {
+            position: absolute;
+            cursor: move;
+            user-select: none;
+            max-width: 200px;
+            max-height: 100px;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            background: #3498db;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        button:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .download-btn {
+            background: #2ecc71;
+        }
+        
+        .download-btn:hover {
+            background: #27ae60;
+        }
+        
+        .reset-btn {
+            background: #e74c3c;
+        }
+        
+        .reset-btn:hover {
+            background: #c0392b;
+        }
+        
+        .instructions {
+            background: #f9f9f9;
+            border-left: 4px solid #3498db;
+            padding: 20px;
+            border-radius: 0 8px 8px 0;
+            margin: 20px 0;
+        }
+        
+        .instructions h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ol {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+            color: #34495e;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .file-label {
+            display: inline-block;
+            padding: 12px 25px;
+            background: #3498db;
+            color: white;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+        }
+        
+        .file-label:hover {
+            background: #2980b9;
+        }
+        
+        .size-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 15px 0;
+        }
+        
+        .size-btn {
+            padding: 8px 15px;
+            background: #95a5a6;
+        }
+        
+        .size-btn:hover {
+            background: #7f8c8d;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .upload-section, .preview-container {
+                flex-direction: column;
+            }
+            
+            .image-preview, .logo-preview {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Logo Placement Tool</h1>
+    <p class="description">Upload an image and a logo, then position the logo anywhere on the image</p>
+    
+    <div class="container">
+        <div class="upload-section">
+            <div class="upload-box">
+                <h3>Upload Image (Index 0)</h3>
+                <p>Select your background image</p>
+                <input type="file" id="imageUpload" accept="image/*" class="file-input">
+                <label for="imageUpload" class="file-label">Choose Image</label>
+            </div>
+            
+            <div class="upload-box">
+                <h3>Upload Logo (Index 1)</h3>
+                <p>Select your logo image</p>
+                <input type="file" id="logoUpload" accept="image/*" class="file-input">
+                <label for="logoUpload" class="file-label">Choose Logo</label>
+            </div>
+        </div>
+        
+        <div class="preview-container">
+            <div class="image-preview" id="imagePreview">
+                <img src="" class="preview-img hidden" id="imagePreviewImg">
+                <img src="" class="logo-overlay hidden" id="logoOverlay">
+            </div>
+            
+            <div class="logo-preview">
+                <img src="" class="preview-img hidden" id="logoPreviewImg">
+            </div>
+        </div>
+        
+        <div class="size-controls">
+            <button class="size-btn" id="increaseSize">Increase Logo Size</button>
+            <button class="size-btn" id="decreaseSize">Decrease Logo Size</button>
+        </div>
+        
+        <div class="controls">
+            <button id="resetBtn" class="reset-btn">Reset Position</button>
+            <button id="saveBtn" class="download-btn">Save & Download Image</button>
+        </div>
+        
+        <div class="instructions">
+            <h3>How to Use This Tool</h3>
+            <ol>
+                <li>Upload your background image using the first upload box (Index 0)</li>
+                <li>Upload your logo using the second upload box (Index 1)</li>
+                <li>Drag the logo to position it anywhere on the image</li>
+                <li>Adjust the logo size if needed using the size buttons</li>
+                <li>Click "Save & Download Image" to download the final result</li>
+            </ol>
+        </div>
+    </div>
+    
+    <footer>
+        <p>© 2023 Logo Placement Tool | Created with HTML, CSS and JavaScript</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elements
+            const imageUpload = document.getElementById('imageUpload');
+            const logoUpload = document.getElementById('logoUpload');
+            const imagePreviewImg = document.getElementById('imagePreviewImg');
+            const logoPreviewImg = document.getElementById('logoPreviewImg');
+            const logoOverlay = document.getElementById('logoOverlay');
+            const resetBtn = document.getElementById('resetBtn');
+            const saveBtn = document.getElementById('saveBtn');
+            const increaseSizeBtn = document.getElementById('increaseSize');
+            const decreaseSizeBtn = document.getElementById('decreaseSize');
+            
+            // Variables
+            let logoX = 50;
+            let logoY = 50;
+            let logoSize = 100;
+            let isDragging = false;
+            let startX, startY;
+            
+            // Event Listeners
+            imageUpload.addEventListener('change', handleImageUpload);
+            logoUpload.addEventListener('change', handleLogoUpload);
+            resetBtn.addEventListener('click', resetLogoPosition);
+            saveBtn.addEventListener('click', saveImage);
+            increaseSizeBtn.addEventListener('click', () => adjustLogoSize(10));
+            decreaseSizeBtn.addEventListener('click', () => adjustLogoSize(-10));
+            
+            // Drag and drop functionality for logo
+            logoOverlay.addEventListener('mousedown', startDrag);
+            document.addEventListener('mousemove', drag);
+            document.addEventListener('mouseup', endDrag);
+            
+            // Touch events for mobile devices
+            logoOverlay.addEventListener('touchstart', startDragTouch);
+            document.addEventListener('touchmove', dragTouch);
+            document.addEventListener('touchend', endDrag);
+            
+            // Functions
+            function handleImageUpload(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        imagePreviewImg.src = event.target.result;
+                        imagePreviewImg.classList.remove('hidden');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+            
+            function handleLogoUpload(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        logoPreviewImg.src = event.target.result;
+                        logoOverlay.src = event.target.result;
+                        logoPreviewImg.classList.remove('hidden');
+                        logoOverlay.classList.remove('hidden');
+                        resetLogoPosition();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+            
+            function resetLogoPosition() {
+                const container = document.getElementById('imagePreview');
+                const containerRect = container.getBoundingClientRect();
+                
+                logoX = (containerRect.width - logoOverlay.offsetWidth) / 2;
+                logoY = (containerRect.height - logoOverlay.offsetHeight) / 2;
+                
+                updateLogoPosition();
+            }
+            
+            function updateLogoPosition() {
+                logoOverlay.style.left = `${logoX}px`;
+                logoOverlay.style.top = `${logoY}px`;
+            }
+            
+            function startDrag(e) {
+                isDragging = true;
+                startX = e.clientX - logoX;
+                startY = e.clientY - logoY;
+                e.preventDefault();
+            }
+            
+            function startDragTouch(e) {
+                isDragging = true;
+                const touch = e.touches[0];
+                startX = touch.clientX - logoX;
+                startY = touch.clientY - logoY;
+                e.preventDefault();
+            }
+            
+            function drag(e) {
+                if (!isDragging) return;
+                
+                logoX = e.clientX - startX;
+                logoY = e.clientY - startY;
+                
+                // Constrain logo to the image container
+                const container = document.getElementById('imagePreview');
+                const containerRect = container.getBoundingClientRect();
+                
+                logoX = Math.max(0, Math.min(logoX, containerRect.width - logoOverlay.offsetWidth));
+                logoY = Math.max(0, Math.min(logoY, containerRect.height - logoOverlay.offsetHeight));
+                
+                updateLogoPosition();
+            }
+            
+            function dragTouch(e) {
+                if (!isDragging) return;
+                
+                const touch = e.touches[0];
+                logoX = touch.clientX - startX;
+                logoY = touch.clientY - startY;
+                
+                // Constrain logo to the image container
+                const container = document.getElementById('imagePreview');
+                const containerRect = container.getBoundingClientRect();
+                
+                logoX = Math.max(0, Math.min(logoX, containerRect.width - logoOverlay.offsetWidth));
+                logoY = Math.max(0, Math.min(logoY, containerRect.height - logoOverlay.offsetHeight));
+                
+                updateLogoPosition();
+            }
+            
+            function endDrag() {
+                isDragging = false;
+            }
+            
+            function adjustLogoSize(change) {
+                logoSize += change;
+                logoSize = Math.max(50, Math.min(200, logoSize)); // Limit between 50% and 200%
+                
+                logoOverlay.style.width = `${logoSize}%`;
+                
+                // Update position to keep logo within bounds
+                const container = document.getElementById('imagePreview');
+                const containerRect = container.getBoundingClientRect();
+                
+                logoX = Math.max(0, Math.min(logoX, containerRect.width - logoOverlay.offsetWidth));
+                logoY = Math.max(0, Math.min(logoY, containerRect.height - logoOverlay.offsetHeight));
+                
+                updateLogoPosition();
+            }
+            
+            function saveImage() {
+                if (!imagePreviewImg.src || !logoOverlay.src) {
+                    alert('Please upload both an image and a logo first.');
+                    return;
+                }
+                
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                
+                // Set canvas dimensions to match the image
+                canvas.width = imagePreviewImg.naturalWidth;
+                canvas.height = imagePreviewImg.naturalHeight;
+                
+                // Draw the background image
+                ctx.drawImage(imagePreviewImg, 0, 0, canvas.width, canvas.height);
+                
+                // Calculate logo position and size relative to the original image
+                const container = document.getElementById('imagePreview');
+                const xRatio = canvas.width / container.offsetWidth;
+                const yRatio = canvas.height / container.offsetHeight;
+                
+                const logoWidth = (logoOverlay.offsetWidth * xRatio * logoSize) / 100;
+                const logoHeight = (logoOverlay.offsetHeight * yRatio * logoSize) / 100;
+                const logoXPos = logoX * xRatio;
+                const logoYPos = logoY * yRatio;
+                
+                // Draw the logo on top
+                ctx.drawImage(logoOverlay, logoXPos, logoYPos, logoWidth, logoHeight);
+                
+                // Create download link
+                const link = document.createElement('a');
+                link.download = 'image-with-logo.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            }
+        });
+    </script>
+</body>
+</html>
